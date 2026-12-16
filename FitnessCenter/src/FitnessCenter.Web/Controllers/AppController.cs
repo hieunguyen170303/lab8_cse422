@@ -16,7 +16,6 @@ public abstract class AppController : Controller
         }
         catch (BusinessRuleException ex)
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
             TempData["Error"] = ex.Message;
             return false;
         }

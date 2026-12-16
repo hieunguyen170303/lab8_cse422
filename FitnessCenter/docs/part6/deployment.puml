@@ -1,0 +1,58 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 45
+
+actor "Member\n(mobile app)" as mob
+actor "Staff\n(web app)" as staff
+
+node "DMZ" {
+  component "Firewall / WAF" as fw
+  component "Load balancer" as lb
+  component "API Gateway (YARP)\n2+ instances" as gw
+}
+
+node "Private network (Kubernetes)" {
+  component "Service registry\n(Consul)" as reg
+  component "Identity service" as idsvc
+  component "Member service" as mem
+  component "Class & Booking service\n(auto-scaled)" as book
+  component "Payment service" as pay
+  component "Notification service" as noti
+  queue "Message queue\n(RabbitMQ)" as mq
+  database "Identity DB" as db1
+  database "Member DB" as db2
+  database "Booking DB" as db3
+  database "Payment DB" as db4
+  database "Redis cache" as redis
+  component "Monitoring\n(Prometheus, Grafana,\nOpenTelemetry, Seq)" as mon
+}
+
+cloud "Payment provider" as bank
+cloud "Email / SMS / Push" as ext
+
+mob --> fw : HTTPS
+staff --> fw : HTTPS
+fw --> lb
+lb --> gw
+gw ..> reg : discover
+gw --> idsvc
+gw --> mem
+gw --> book
+gw --> pay
+idsvc --> db1
+mem --> db2
+book --> db3
+book --> redis
+pay --> db4
+pay --> bank
+book --> mq : events
+pay --> mq : events
+mq --> noti
+mq --> mem
+noti --> ext
+
+note bottom of reg : every service registers here
+note bottom of mon : collects metrics, logs and traces\nfrom the gateway and all services
+@enduml

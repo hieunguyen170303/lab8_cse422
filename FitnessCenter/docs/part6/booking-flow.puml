@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+actor Member
+participant "API Gateway" as G
+participant "Booking service" as B
+database "Booking DB" as D
+queue RabbitMQ as Q
+participant "Notification" as N
+participant "Payment" as P
+
+Member -> G : POST /bookings (JWT, idempotency key)
+G -> B : forward
+B -> D : transaction: check rules, take seat,\nsave booking and outbox message
+D --> B : committed
+B --> Member : 201 Created
+B -> Q : BookingCreated (from outbox)
+Q -> N : send confirmation
+
+== Payment failure (separate flow) ==
+P -> P : charge fails, retry with backoff\n(circuit breaker)
+P -> Q : PaymentFailed
+Q -> N : ask member to pay again
+Q -> B : membership in grace period,\nthen suspended
+note over B : Booking uses its own copy of the\nmembership status and never calls Payment
+@enduml

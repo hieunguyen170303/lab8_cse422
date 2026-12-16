@@ -1,0 +1,82 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+interface IEntity {
+  +Id : Guid
+}
+abstract class Person {
+  +Name : string
+  +Contact : ContactInfo
+  +{abstract} Describe() : string
+}
+class Member {
+  +Code : string
+  +PreferredChannel : NotificationChannel
+  +Update()
+  +StartMembership()
+}
+class Trainer {
+  +Specialty : string
+}
+class ContactInfo <<record>> {
+  +Email : string
+  +Phone : string
+}
+class Membership {
+  +StartDate : DateTime
+  +Months : int
+  +IsActiveOn(date) : bool
+}
+abstract class MembershipPlan {
+  +{abstract} Code : string
+  +{abstract} MonthlyFee : decimal
+  +{abstract} MonthlyClassLimit : int?
+}
+class BasicPlan
+class StandardPlan
+class VipPlan
+class FitnessClass {
+  +Title : string
+  +Capacity : int
+  +IsCancelled : bool
+  +Update()
+  +Cancel()
+  <<event>> Changed
+  <<event>> Cancelled
+}
+class TimeSlot <<record>> {
+  +Start : DateTime
+  +End : DateTime
+  +Overlaps(other) : bool
+}
+class Booking {
+  +BookedAt : DateTime
+  +IsActive : bool
+  +Cancel()
+}
+class Payment {
+  +Amount : decimal
+  +Status : PaymentStatus
+  +Complete(succeeded)
+}
+
+IEntity <|.. Person
+IEntity <|.. FitnessClass
+IEntity <|.. Booking
+IEntity <|.. Payment
+Person <|-- Member
+Person <|-- Trainer
+MembershipPlan <|-- BasicPlan
+MembershipPlan <|-- StandardPlan
+MembershipPlan <|-- VipPlan
+Person *-- ContactInfo
+Member "1" o-- "0..1" Membership
+Membership "*" --> "1" MembershipPlan
+FitnessClass "*" --> "1" Trainer
+FitnessClass *-- TimeSlot
+Member "1" <-- "*" Booking
+FitnessClass "1" <-- "*" Booking
+Member "1" <-- "*" Payment
+@enduml

@@ -1,0 +1,13 @@
+class member_mgr {
+    public List<string> n = new List<string>();
+    public double calc(int t, int m) {
+        double x = 0;
+        if (t == 1) { x = 500000 * m; }
+        if (t == 2) { x = 800000 * m; }
+        if (t == 3) { x = 1500000 * m; }
+        if (m >= 3) { x = x - x * 0.05; }
+        if (m >= 6) { x = x - x * 0.1; }
+        if (m >= 12) { x = x - x * 0.15; }
+        return x;
+    }
+}

@@ -1,0 +1,54 @@
+@model FitnessCenter.Web.Models.MemberDetails
+@{
+    var m = Model.Member;
+    ViewData["Title"] = m.Name;
+    bool active = m.Membership?.IsActiveOn(DateTime.Now) == true;
+}
+
+<h1>@m.Describe()</h1>
+<p>@m.Contact.Email | @m.Contact.Phone | notify by @m.PreferredChannel</p>
+
+<h4>Membership</h4>
+@if (active)
+{
+    <p>@m.Membership!.Plan.Code, until @m.Membership.EndDate.ToString("dd/MM/yyyy")</p>
+}
+else
+{
+    <form asp-action="Buy" asp-route-id="@m.Id" method="post" class="row g-2 mb-3">
+        <div class="col-auto">
+            <select name="planCode" class="form-select">
+                @foreach (var plan in Model.Plans)
+                {
+                    <option value="@plan.Code">@plan.Code - @plan.MonthlyFee.ToString("N0") VND/month</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto"><input name="months" type="number" min="1" max="36" value="1" required class="form-control" /></div>
+        <div class="col-auto">
+            <select name="paymentMethod" class="form-select">
+                <option>Card</option>
+                <option>Cash</option>
+                <option>Declined card</option>
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-primary">Buy plan</button></div>
+    </form>
+}
+
+<h4>Bookings</h4>
+<ul>
+@foreach (var b in Model.Bookings)
+{
+    <li><a asp-controller="Classes" asp-action="Details" asp-route-id="@b.FitnessClass.Id">@b.FitnessClass.Title</a> - @b.FitnessClass.Slot.Start.ToString("dd/MM HH:mm")</li>
+}
+</ul>
+
+<h4>Payments</h4>
+<ul>
+@foreach (var p in Model.Payments)
+{
+    <li>@p.CreatedAt.ToString("dd/MM/yyyy HH:mm") - @p.Amount.ToString("N0") VND - @p.Status</li>
+}
+</ul>
+<a asp-action="Index">Back to members</a>

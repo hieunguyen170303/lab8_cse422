@@ -1,0 +1,31 @@
+@model IReadOnlyList<FitnessCenter.Core.Members.Member>
+@{ ViewData["Title"] = "Members"; }
+
+<h1>Members</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input name="q" value="@ViewData["Query"]" class="form-control" placeholder="Name or code" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+    <div class="col-auto"><a asp-action="Create" class="btn btn-success">Add member</a></div>
+</form>
+
+<table class="table">
+    <thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Phone</th><th>Plan</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.Code</td>
+            <td><a asp-action="Details" asp-route-id="@m.Id">@m.Name</a></td>
+            <td>@m.Contact.Email</td>
+            <td>@m.Contact.Phone</td>
+            <td>@(m.Membership?.Plan.Code ?? "-")</td>
+            <td class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form asp-action="Delete" asp-route-id="@m.Id" method="post" onsubmit="return confirm('Delete this member?')">
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

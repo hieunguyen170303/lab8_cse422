@@ -1,0 +1,51 @@
+@model FitnessCenter.Web.Models.ClassDetails
+@{
+    var c = Model.Class;
+    ViewData["Title"] = c.Title;
+    bool open = !c.IsCancelled && c.Slot.Start > DateTime.Now;
+}
+
+<h1>@c.Title @if (c.IsCancelled) { <span class="badge bg-danger">Cancelled</span> }</h1>
+<p>@c.Trainer.Describe() | @c.Slot.Start.ToString("dd/MM/yyyy HH:mm") - @c.Slot.End.ToString("HH:mm") | @Model.Bookings.Count / @c.Capacity booked</p>
+
+@if (open)
+{
+    <div class="row g-2 mb-3">
+        <form asp-controller="Bookings" asp-action="Book" method="post" class="col-auto d-flex gap-2">
+            <input type="hidden" name="classId" value="@c.Id" />
+            <select name="memberId" class="form-select">
+                @foreach (var m in Model.Members)
+                {
+                    <option value="@m.Id">@m.Code - @m.Name</option>
+                }
+            </select>
+            <button class="btn btn-primary">Book</button>
+        </form>
+        <form asp-action="Cancel" asp-route-id="@c.Id" method="post" class="col-auto" onsubmit="return confirm('Cancel this class?')">
+            <button class="btn btn-danger">Cancel class</button>
+        </form>
+    </div>
+}
+
+<h4>Booked members</h4>
+<table class="table">
+    <tbody>
+    @foreach (var b in Model.Bookings)
+    {
+        <tr>
+            <td>@b.Member.Code</td>
+            <td>@b.Member.Name</td>
+            <td>
+                @if (open)
+                {
+                    <form asp-controller="Bookings" asp-action="Cancel" asp-route-id="@b.Id" method="post">
+                        <input type="hidden" name="classId" value="@c.Id" />
+                        <button class="btn btn-sm btn-outline-danger">Cancel booking</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<a asp-action="Index">Back to classes</a>

@@ -1,0 +1,40 @@
+@model FitnessCenter.Web.Models.ClassList
+@{ ViewData["Title"] = "Classes"; }
+
+<h1>Classes</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="trainerId" class="form-select">
+            <option value="">All trainers</option>
+            @foreach (var t in Model.Trainers)
+            {
+                <option value="@t.Id" selected="@(t.Id == Model.TrainerId)">@t.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><input type="date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+    <div class="col-auto"><a asp-action="Create" class="btn btn-success">Add class</a></div>
+</form>
+
+<table class="table">
+    <thead><tr><th>Title</th><th>Trainer</th><th>Start</th><th>Capacity</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Classes)
+    {
+        <tr>
+            <td><a asp-action="Details" asp-route-id="@c.Id">@c.Title</a></td>
+            <td>@c.Trainer.Name</td>
+            <td>@c.Slot.Start.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@c.Capacity</td>
+            <td>@(c.IsCancelled ? "Cancelled" : "Open")</td>
+            <td class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Delete this class?')">
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

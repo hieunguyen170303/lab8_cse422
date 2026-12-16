@@ -1,0 +1,11 @@
+@model IReadOnlyList<string>
+@{ ViewData["Title"] = "Home"; }
+
+<h1>Fitness Center Management</h1>
+<h4>Activity and notification log</h4>
+<ul class="list-group">
+@foreach (var entry in Model)
+{
+    <li class="list-group-item">@entry</li>
+}
+</ul>
